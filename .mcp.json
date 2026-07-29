@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "fetchsandbox": {
+      "command": "node",
+      "args": ["/Users/raj/sandbox/mcp/dist/index.js"],
+      "env": {
+        "FETCHSANDBOX_BASE_URL": "https://fetchsandbox.com"
+      }
+    }
+  }
+}
