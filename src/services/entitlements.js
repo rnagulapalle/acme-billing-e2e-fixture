@@ -4,11 +4,14 @@ async function grantSeats(workspaceId, seats, { provider, reference }) {
   if (!workspaceId) return;
   const n = Number(seats) || 1;
 
-  await db.query(
+  // Webhook delivery is at-least-once; dedupe on the provider event reference.
+  const inserted = await db.query(
     `insert into workspace_seats (workspace_id, seats, source, source_ref, granted_at)
-     values ($1, $2, $3, $4, now())`,
+     values ($1, $2, $3, $4, now())
+     on conflict (source, source_ref) do nothing`,
     [workspaceId, n, provider, reference],
   );
+  if (inserted.rowCount === 0) return; // duplicate delivery — already granted
 
   await db.query(
     `update workspaces set seat_limit = seat_limit + $2, status = 'active'
